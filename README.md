@@ -30,6 +30,11 @@ harness/battery.sh mylane http://YOUR-SERVER:PORT/v1 your-model-name 32 128 220
 ```
 Python 3 standard library only (the eyes test's image generator needs Pillow).
 
+## Licence
+MIT (see [`LICENSE`](LICENSE)) for our own work. Files based on upstream recipes keep the upstream licence: the four-Spark patches and examples follow
+MiaAI-Lab's four-Spark recipe (MIT), the two-Spark settings template follows MiaAI-Lab's two-Spark recipe (Apache-2.0).
+Models and engine binaries are not included; they keep their own licences.
+
 ## Credit
 The engines and model files belong to their authors: MiaAI-Lab (TensorFold recipes), NVIDIA (Flare), JMNI-Labs (one-Spark core),
 DeepSeek and Qwen (models). Our patches are offered upstream. Built and tested with Claude Code.
