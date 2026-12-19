@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # One run of our standard battery against any OpenAI-compatible server.
-# Usage: battery.sh LABEL BASE MODEL [needle sizes in K tokens...]   e.g. battery.sh mylane http://10.0.0.5:8888/v1 my-model 32 128 220
+# Usage: battery.sh LABEL BASE MODEL [needle sizes in K tokens...]   e.g. battery.sh mylane http://YOUR-SERVER:8888/v1 my-model 32 128 220
 # Speed (one user), reasoning set at high and xhigh, long-document recall, tools + image smoke test, eyes test.
 set -uo pipefail
 L="$1"; B="$2"; M="$3"; shift 3; SIZES=("${@:-32 128 220}")
