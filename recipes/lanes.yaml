@@ -1,0 +1,191 @@
+# What we run on one, two and four NVIDIA DGX Sparks, with our measured numbers. Generated from our notes; edit there, not here.
+updated: 2026-12-18
+model: DeepSeek-V4.1-Flash-1214 on 2 and 4 Sparks; Qwen4-35B-A3B on 1 Spark
+model_note: DeepSeek-V4.1-Flash-1214 is still the newest DeepSeek release on Hugging Face (checked 12-18); it needs at least two Sparks.
+setups:
+- id: 1x
+  title: One Spark
+  status: Ready, not running right now (all four of our Sparks are in the four-Spark lane)
+  engine: NVIDIA Flare with JMNI-Labs' prebuilt, signed one-Spark core (Qwen4-35B-A3B)
+  repo_url: https://huggingface.co/JMNI-Labs/Qwen4-35B-A3B-FLARE/tree/gb10-tp1
+  version: core gb10-tp1 (measured on the 12-05 build), Flare v0.6.2
+  commit: 655cb1eb
+  since: 2026-12-05
+  weights: NVFP4 / MXFP8 hybrid with the n-gram table on SSD, 41.2 GiB; 7-draft speculative decoding
+  context: 1M native (we proved recall to 208K on one Spark)
+  settings_file: serve-flare.sh
+  settings:
+  - - --memory-limit 0.62
+    - Leaves 39 GiB free; a Spark tends to freeze rather than kill a process when memory runs out
+  - - memory guard in the launcher
+    - Stops Flare if free memory falls under 10 GiB and drops the page cache when it runs low
+  - - one model server per Spark
+    - The launcher refuses to start beside another model server
+  - - reasoning_effort per request
+    - off / low / high / xhigh; Flare holds temperature between 0.7 and 1.0
+  measured:
+  - - One user, code / prose (tok/s)
+    - 99.4 / 62.7
+  - - Four users, total code / prose
+    - 239 / 156
+  - - Sixteen users, total code / prose
+    - 433 / 338
+  - - Reading a long prompt (tok/s)
+    - 4,332-4,583
+  - - Images, tools
+    - pass, pass
+  - - Start, free memory
+    - 14 s; 39 GiB free per Spark
+  verdict: update
+  verdict_text: Our one-Spark pick. DeepSeek-V4.1-Flash does not fit on one Spark. JMNI-Labs published a v3 core on 12-08 (for Flare 0.7.0) that
+    we have not measured yet.
+  kit: recipes/1x/
+- id: 2x
+  title: Two Sparks
+  status: Our standing setup when we serve many people (two pairs, each its own lane)
+  engine: MiaAI-Lab two-Spark recipe (native TensorFold engine)
+  repo: MiaAI-Lab/DeepSeek-V4.1-Flash-1214-2x-DGX-Sparks
+  version: v1.4.5
+  commit: e3571c7
+  since: 2026-12-18
+  weights: The recipe's own EXL3 pack, 2.92 bits per weight (a compressed copy of DeepSeek), plus the Engram tables read from NVMe
+  context: 1M offered; our coding tool compacts chats at 300K
+  settings_file: scripts/local.sh
+  settings:
+  - - POOL_TOKENS=524288
+    - 'Leaves memory headroom: at 1M one Spark dipped near the memory guard during a 137K-token read'
+  - - VISION_ON_WORKER=1
+    - The image reader runs on the second Spark, leaving more room on the first
+  - - SESSION_DISK_GIB=32
+    - Saved chats on disk per Spark (default 64 GiB nearly filled one of ours)
+  - - GRAPHS_MAX=24
+    - Caps cached GPU plans; at the engine default one Spark slid from 5.1 to 2.3 GiB free in an hour
+  - - KV_SPLIT (left at 0)
+    - On our pairs KV_SPLIT=1 would save only ~0.4 GiB; we keep the default
+  - - Linux desktop off
+    - The desktop holds 1.6-1.9 GB of the shared memory; without turning it off the engine would not start
+  measured:
+  - - One user, code / prose (tok/s)
+    - 86.0 / 54.2 (clocks capped at 2,100 MHz) · 86.2 / 53.4 (uncapped)
+  - - Four users, total code / prose
+    - 156-163 / 111-117 (capped) · 147 / 114-119 (uncapped)
+  - - Reading a long prompt, 26K-203K tokens (tok/s)
+    - 2,011-2,458
+  - - Reasoning set, tools, images
+    - 16/16 at high and xhigh effort · tools pass · images pass
+  - - Lowest free memory per Spark under load
+    - 4.2-6.6 GiB
+  verdict: update
+  verdict_text: 'On our capped pair it beat the engine we ran before on every number: +7 % code and +8 % prose for one user, +21-26 % code and
+    +46-54 % prose with four users, +15-18 % reading.'
+  kit: recipes/2x/
+- id: 4x
+  title: Four Sparks
+  status: Our DEFAULT four-Spark lane since 2026-12-18 20:32 (all four Sparks as one)
+  engine: MiaAI-Lab four-Spark recipe (dsgx10, native C++/CUDA + Rust front end)
+  repo: MiaAI-Lab/DeepSeek-V4.1-Flash-1214-4x-DGX-Sparks
+  version: v1.6 + open PRs 37, 38, 40 + our two patches
+  commit: b338f88
+  since: 2026-12-18
+  weights: 'DeepSeek''s original FP8/FP4 checkpoint (510 GB): the full-quality model, cut into one file per Spark'
+  context: 1M
+  settings_file: scripts/local.sh + a fleet file
+  settings:
+  - - FABRIC_MODE=ring (start-switchless.sh)
+    - Four Sparks cabled in a ring, no switch
+  - - RANK<r>_NEXT_DEV<d> / RANK<r>_PREV_DEV<d>
+    - 'Our patch: per-Spark port names, for rings cabled port-to-same-port (f0 to f0, f1 to f1)'
+  - - SKIP_HF_DOWNLOAD=1
+    - 'Our patch: prepare-weights.sh uses a checkpoint you already downloaded and checked, instead of pulling 510 GB again'
+  - - VISION_PYTHON=<path>
+    - The image reader only looks in a few fixed places; without the `av` package images work and video does not
+  measured:
+  - - One user, code / prose (tok/s)
+    - 110.4 / 76.4
+  - - Four users, total code / prose
+    - 167.5-168.6 / 128.2-131.2
+  - - Eight users, total code / prose
+    - 186.3 / 162.3
+  - - Reading a long prompt, 26K-203K tokens (tok/s)
+    - 4,189-4,447
+  - - Reasoning set, tools, images
+    - 16/16 at high and xhigh effort · tools pass · images pass
+  - - First start
+    - 33 min to convert and check the weights once, then 48 s
+  - - Lowest free memory per Spark under load
+    - 5.9 GiB
+  compare:
+    title: Same four Sparks, same tests, 2026-12-18
+    head:
+    - ''
+    - MiaAI-Lab 4x
+    - Flare 0.7.6
+    - One two-Spark pair
+    rows:
+    - - One user, code / prose
+      - 110.4 / 76.4
+      - 97.8 / 60.5
+      - 86.0 / 54.2
+    - - Four users, total
+      - 168 / 130
+      - 158 / 125
+      - 160 / 114
+    - - Eight users, total
+      - 186 / 162
+      - 214 / 164
+      - 'two pairs, 4 users each: 303-311 / 225-236'
+    - - Reading 26K-203K (tok/s)
+      - 4,189-4,447
+      - 5,082-5,629
+      - 2,011-2,458
+  verdict: update
+  verdict_text: Use MiaAI-Lab 4x for people talking to it (+13 % code, +26 % prose over Flare 0.7.6 for one user). Flare still reads very long
+    prompts ~20 % faster and handles 8+ parallel code streams better. For the most people at once, run two separate pairs.
+  caveat: Others with this recipe report reading long prompts about twice as fast as we see; Flare shows the same gap on our ring, so it is likely
+    our setup (two of our four Sparks run with capped clocks).
+  kit: recipes/4x/
+changelog:
+- - 2026-12-18
+  - 'Four Sparks: MiaAI-Lab 4x is now our default four-Spark lane. It beat Flare 0.7.6 for one user (+13 % code, +26 % prose) and at four users.'
+- - 2026-12-18
+  - 'Four Sparks: Flare 0.7.6 with its new package: +15 % code, +7 % prose, +14 % reading over 0.7.4. Multi-Spark serving now starts with `flare
+    agent` + `flare orbit`.'
+- - 2026-12-18
+  - 'Two Sparks: our capped pair moved to MiaAI-Lab v1.4.5 and got faster on every number we measure.'
+- - 2026-12-18
+  - 'Two Sparks: our uncapped pair updated MiaAI-Lab v1.4.1 → v1.4.5 (23 fixes, same speed).'
+- - 2026-12-16
+  - 'Two Sparks: first pair moved to the MiaAI-Lab recipe (v1.4.1).'
+- - 2026-12-15
+  - DeepSeek-V4.1-Flash-1214 became our standard DeepSeek.
+upstream:
+- id: mia-2x
+  kind: github
+  repo: MiaAI-Lab/DeepSeek-V4.1-Flash-1214-2x-DGX-Sparks
+  ours: v1.4.5
+  label: MiaAI-Lab two-Spark recipe
+- id: mia-4x
+  kind: github
+  repo: MiaAI-Lab/DeepSeek-V4.1-Flash-1214-4x-DGX-Sparks
+  ours: v1.6
+  label: MiaAI-Lab four-Spark recipe
+- id: flare-pkg
+  kind: hf
+  repo: local-inference-lab/DeepSeek-V4.1-Flash-1214-FLARE
+  branch: gb10
+  ignore_docs: true
+  ours: 70f08e72
+  label: Flare four-Spark package (gb10 branch)
+- id: qwen4-1x
+  kind: hf
+  repo: JMNI-Labs/Qwen4-35B-A3B-FLARE
+  branch: gb10-tp1
+  ignore_docs: true
+  ours: 655cb1eb
+  label: Qwen4 one-Spark Flare core (gb10-tp1)
+- id: deepseek
+  kind: hf-author
+  author: deepseek-ai
+  match: DeepSeek-V4
+  ours: DeepSeek-V4.1-Flash-1214
+  label: Newest DeepSeek-V4 model

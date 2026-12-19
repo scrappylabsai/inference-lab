@@ -1,0 +1,4 @@
+harness/out/
+harness/eyes/answers-*.json
+__pycache__/
+*.pyc

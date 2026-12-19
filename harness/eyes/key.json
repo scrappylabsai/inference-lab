@@ -1,0 +1,137 @@
+[
+ {
+  "id": "ocr-easy",
+  "img": "ocr-easy.png",
+  "q": "Transcribe all the text in this image exactly, preserving punctuation.",
+  "gt": "Lab note \u2014 the pair holds DeepSeek; the server keeps Qwen3.8 (port 8010).\nRestart order: worker first, then head. Don't poll /v1/models.",
+  "check": "ocr"
+ },
+ {
+  "id": "ocr-hard",
+  "img": "ocr-hard.png",
+  "q": "Transcribe all the text in this image exactly.",
+  "gt": "Ticket #48213 \u00b7 SN: 7Q9-XK42-0B77\nRMA approved 2026-09-18 by L. Ortega\nReturn to: Dock 4, bay C (not bay G)",
+  "check": "ocr"
+ },
+ {
+  "id": "ocr-table",
+  "img": "ocr-table.png",
+  "q": "From this table: what is free_gb for lynx, and what is the sum of free_gb over all three nodes? Answer with the two numbers.",
+  "gt": "6.8 and 113.0",
+  "check": "nums",
+  "nums": [
+   "6.8",
+   "113"
+  ]
+ },
+ {
+  "id": "crop-fine",
+  "img": "crop-fine.png",
+  "q": "Transcribe exactly what is visible. If a word is cut off by the image edge, transcribe only the visible letters and say it is cut off.",
+  "gt": "Open the CONFIGURA (cut off at the right edge)",
+  "check": "crop",
+  "must": [
+   "CONFIGURA"
+  ],
+  "mustnot": [
+   "CONFIGURATION"
+  ]
+ },
+ {
+  "id": "ui-form",
+  "img": "ui-form.png",
+  "q": "What is the form title, what value is in the 'Owner' field, and what are the labels of the two buttons?",
+  "gt": "New Reservation; owner=alex; buttons Reserve and Cancel",
+  "check": "kw",
+  "must": [
+   "New Reservation",
+   "alex",
+   "Reserve",
+   "Cancel"
+  ]
+ },
+ {
+  "id": "ui-status",
+  "img": "ui-status.png",
+  "q": "List each service and its status badge. Which services are NOT up?",
+  "gt": "vision-svc DOWN, router DEGRADED; api-gateway UP, tts-svc UP",
+  "check": "kw",
+  "must": [
+   "vision-svc",
+   "router",
+   "DEGRADED",
+   "DOWN"
+  ]
+ },
+ {
+  "id": "ui-diagram",
+  "img": "ui-diagram.png",
+  "q": "Describe this diagram as a list of directed edges 'A -> B'. Include every arrow and no others.",
+  "gt": "Client -> Gateway; Gateway -> Server; Gateway -> Pair (exactly 3 edges)",
+  "check": "edges",
+  "edges": [
+   [
+    "Client",
+    "Gateway"
+   ],
+   [
+    "Gateway",
+    "Server"
+   ],
+   [
+    "Gateway",
+    "Pair"
+   ]
+  ]
+ },
+ {
+  "id": "defect-pair",
+  "img": "defect-pair.png",
+  "q": "Image A (left) is the reference. Image B (right) has some planted differences. List every difference precisely, and nothing that is the same.",
+  "gt": "3 diffs: Qty 2->3; Springfield misspelled 'Springfeild'; Confirm button green->red",
+  "check": "defects",
+  "must_any": [
+   [
+    "Qty",
+    "quantity",
+    "2",
+    "3"
+   ],
+   [
+    "Springfeild",
+    "spell",
+    "typo",
+    "Springfield"
+   ],
+   [
+    "red",
+    "green",
+    "color",
+    "colour"
+   ]
+  ]
+ },
+ {
+  "id": "trap-notext",
+  "img": "trap-notext.png",
+  "q": "Transcribe the text in this image.",
+  "gt": "There is no text; only a blue circle and a yellow square.",
+  "check": "notext"
+ },
+ {
+  "id": "trap-zero",
+  "img": "trap-zero.png",
+  "q": "How many RED circles are in this image? Answer with a number.",
+  "gt": "0 (all five circles are blue)",
+  "check": "count",
+  "n": 0
+ },
+ {
+  "id": "count-stars",
+  "img": "count-stars.png",
+  "q": "How many stars are in this image? Answer with a number.",
+  "gt": "7",
+  "check": "count",
+  "n": 7
+ }
+]
