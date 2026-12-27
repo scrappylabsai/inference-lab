@@ -4,6 +4,7 @@ Questions we have answered with a measurement, so we do not re-argue them. Newes
 
 | Question | Verdict | Date | Evidence |
 |---|---|---|---|
+| Can RTX 5090 laptop run H3 locally and return to the previous Jarvis models? | Yes. Use `filmkit worker h3`. 864×480 for iteration. Matching first and last inputs also rendered at 1344×768 with audio. The controller checks idle state, temporarily pauses all local inference and verifies the original ready set on exit. | 2026-12-27 | — |
 | **Which brains for one 24 GB laptop card (RTX 5090 Laptop, 30 GB RAM)?** | **Qwen4-35B-A3B STQ for everything daily (chat, voice, tools, browser), Muse Glimmer 1.5 STQ for careful one-shot code. Not Cascade-3 (loops when it thinks, also with NVIDIA's own sampling), not Bolt 74B (fills the card, worse and 4-5× slower in the browser), not Mistral 95B (same scores as Qwen4, 9× slower).** Qwen4 leaves room for Breeze and ears on the same card (21 GB in all). | 2026-12-26 | Entry 2026-12-26 below |
 | **Thinking on or off for Qwen4 in the browser?** | **Low, not off (refines the "no-think" rule for GUI models, which still holds for UI-Mate).** Course v1 in the guest VM: low 8/9 in 74 s, off 7/9 in 151 s and 6/9 in 112 s. Off, it repeats a click that already worked. | 2026-12-26 | Entry 2026-12-26 |
 | Use Looped for quiet H3 shots? | Backup for grid-sensitive shots. S01 grid 1.038 and flow 0.602, quieter than Turbo or pi-H3. The long clip took eight minutes. Keep pi-H3 2 for quick tests. | 2026-12-25 | — |
