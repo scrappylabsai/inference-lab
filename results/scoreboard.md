@@ -9,6 +9,7 @@ Status key: 🟢 in use · 🟡 trial · 🧪 tested, on demand · ⏸ parked ·
 
 | Model | Hardware | Quant | tok/s | Tools | Thinking | Multimodal | Ctx | Status |
 |---|---|---|---:|:---:|:---:|:---:|---:|---|
+| **LocalMaxxer 0.3.0** (`LocalMaxxer/LocalMaxxer@9e79fe7`, MIT, own Rust + Vulkan engine) running Qwen4-35B-A3B · 12-28, **no lane** | RTX 4070 laptop | `ggml-org` Q4_K_M 32.9 GB + DFlash2 drafter | ⚠ heat-soaked laptop: **9.1 – 9.8 code · 7.7 – 7.9 prose** (best single run 18.6 code) | not tested | off | text | 32K set | Not kept. README claims 100 tok/s. Same-hour llama.cpp v1.2.0: 6.8 – 22.6 code · 6.1 – 10.2 prose |
 | MiniMax H3 FL2VA Turbo · Dec 27 | RTX 5090 laptop | Q5_K_M + NVFP4 TE + EMA 850 | — | FilmKit | — | text or keyframes → video with audio | 124 f | Validated · 864×480 text 135.3 s, still 144.9 s, 1344×768 first+last 442.4 s |
 | LTX 2.5 distilled · FilmKit worker | RTX 5090 laptop | Q5_K_M + INT8 TE | — | FilmKit | — | text → video with audio | 121 f | Validated · 1280×704 in 98.4 s, 117 s full reservation |
 | RIFE v4.6 and Real-ESRGAN x4plus · Dec 27 | RTX 5090 laptop | ncnn Vulkan | — | FilmKit | — | video finishing | 124 / 60 f | Validated · 2× rate 14 s and 4× dimensions 19 s with Jarvis loaded |
