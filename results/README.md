@@ -7,7 +7,7 @@ Numbers marked ⚠ are claims by others (model cards, vendors, videos), not ours
 | File | What's in it |
 |---|---|
 | [scoreboard.md](scoreboard.md) | 124 models and serving setups: hardware, quant, tok/s, tools, thinking, vision/audio, context, status |
-| [verdicts.md](verdicts.md) | 205 settled questions ("which engine", "does X beat Y"), each with its evidence |
+| [verdicts.md](verdicts.md) | 206 settled questions ("which engine", "does X beat Y"), each with its evidence |
 | [entries/2026-12.md](entries/2026-12.md) | 115 dated test entries |
 | [entries/2026-11.md](entries/2026-11.md) | 73 dated test entries |
 | [entries/2026-10.md](entries/2026-10.md) | 46 dated test entries |
